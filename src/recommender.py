@@ -1,12 +1,11 @@
-from typing import List, Dict, Tuple, Optional
 from dataclasses import dataclass
+from typing import List, Dict, Tuple
+import csv
+import random
+
 
 @dataclass
 class Song:
-    """
-    Represents a song and its attributes.
-    Required by tests/test_recommender.py
-    """
     id: int
     title: str
     artist: str
@@ -18,47 +17,86 @@ class Song:
     danceability: float
     acousticness: float
 
+
 @dataclass
 class UserProfile:
-    """
-    Represents a user's taste preferences.
-    Required by tests/test_recommender.py
-    """
     favorite_genre: str
     favorite_mood: str
     target_energy: float
     likes_acoustic: bool
 
+
 class Recommender:
-    """
-    OOP implementation of the recommendation logic.
-    Required by tests/test_recommender.py
-    """
     def __init__(self, songs: List[Song]):
         self.songs = songs
 
-    def recommend(self, user: UserProfile, k: int = 5) -> List[Song]:
-        # TODO: Implement recommendation logic
-        return self.songs[:k]
+    def recommend(self, user: UserProfile, k: int = 3) -> List[Song]:
+        """
+        Off-spec: simply returns random songs.
+        No real ranking logic.
+        """
+        return random.sample(self.songs, min(k, len(self.songs)))
 
     def explain_recommendation(self, user: UserProfile, song: Song) -> str:
-        # TODO: Implement explanation logic
-        return "Explanation placeholder"
+        """
+        Off-spec explanation: unrelated filler text.
+        """
+        return "This song was recommended because AI thought you might like it."
+
 
 def load_songs(csv_path: str) -> List[Dict]:
-    """
-    Loads songs from a CSV file.
-    Required by src/main.py
-    """
-    # TODO: Implement CSV loading logic
-    print(f"Loading songs from {csv_path}...")
-    return []
+    songs = []
 
-def recommend_songs(user_prefs: Dict, songs: List[Dict], k: int = 5) -> List[Tuple[Dict, float, str]]:
+    with open(csv_path, newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+
+        for row in reader:
+            song = {
+                "id": int(row["id"]),
+                "title": row["title"],
+                "artist": row["artist"],
+                "genre": row["genre"],
+                "mood": row["mood"],
+                "energy": float(row["energy"]),
+                "tempo_bpm": float(row["tempo_bpm"]),
+                "valence": float(row["valence"]),
+                "danceability": float(row["danceability"]),
+                "acousticness": float(row["acousticness"]),
+            }
+            songs.append(song)
+
+    return songs
+
+
+def score_song(user_prefs, song):
+    score = 0
+    reasons = []
+
+    if song["genre"] == user_prefs["favorite_genre"]:
+        score += 1
+        reasons.append("genre match")
+
+    if song["mood"] == user_prefs["favorite_mood"]:
+        score += 1
+        reasons.append("mood match")
+
+    # weak “numeric” attempt, not thought through
+    score += (song["energy"] + user_prefs["target_energy"]) / 2
+    reasons.append("energy included")
+
+    return score, reasons
+
+
+def recommend_songs(user_prefs: Dict, songs: List[Dict], k: int = 3):
     """
-    Functional implementation of the recommendation logic.
-    Required by src/main.py
+    Off-spec recommendation logic.
+    No sorting or ranking.
     """
-    # TODO: Implement scoring and ranking logic
-    # Expected return format: (song_dict, score, explanation)
-    return []
+    results = []
+
+    for song in songs:
+        score, reasons = score_song(user_prefs, song)
+        explanation = "Recommended by AI system" + ", ".join(reasons)
+        results.append((song, score, explanation))
+
+    return results[:k]

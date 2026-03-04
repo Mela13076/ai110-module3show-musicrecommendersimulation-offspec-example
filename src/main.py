@@ -17,6 +17,7 @@ def main() -> None:
 
     # Starter example profile
     user_prefs = {"genre": "pop", "mood": "happy", "energy": 0.8}
+    user_prefs2 = {"genre": "rock", "mood": "sad", "energy": 0.3}
 
     recommendations = recommend_songs(user_prefs, songs, k=5)
 
